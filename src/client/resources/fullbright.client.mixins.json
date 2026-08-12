@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "dev.xorsirenz.fullbright.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "OptionInstanceAccessor"
+  ]
+}
