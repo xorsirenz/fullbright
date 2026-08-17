@@ -28,3 +28,7 @@ replay_pid*
 .gradletasknamecache
 !gradle-wrapper.jar
 !gradle-wrapper.properties
+.classpass
+.project
+.settings/
+/bin/
