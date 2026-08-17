@@ -23,7 +23,9 @@
 hs_err_pid*
 replay_pid*
 
+/bin/
 /build/
+/run/
 .gradle
 .gradletasknamecache
 !gradle-wrapper.jar
@@ -31,4 +33,3 @@ replay_pid*
 .classpath
 .project
 .settings/
-/bin/
