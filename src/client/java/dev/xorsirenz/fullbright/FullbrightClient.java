@@ -1,7 +1,6 @@
 package dev.xorsirenz.fullbright;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import dev.xorsirenz.fullbright.mixin.OptionInstanceAccessor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -22,10 +21,13 @@ import java.util.Properties;
 public class FullbrightClient implements ClientModInitializer {
 
     public static final String MOD_ID = "fullbright";
-    private static final double FULLBRIGHT_GAMMA = 16.0;
+
+    private static final String CONFIG_ENABLED = "enabled";
 
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
-            Identifier.fromNamespaceAndPath(MOD_ID, "fullbright"));
+            Identifier.fromNamespaceAndPath(
+                    MOD_ID,
+                    "fullbright"));
 
     private static final KeyMapping TOGGLE_KEY = KeyMappingHelper.registerKeyMapping(
             new KeyMapping(
@@ -38,62 +40,31 @@ public class FullbrightClient implements ClientModInitializer {
             .getConfigDir()
             .resolve("fullbright.properties");
 
-    private static boolean enabled = false;
-    private static double previousGamma = 1.0;
+    private static boolean enabled;
 
     @Override
     public void onInitializeClient() {
         loadConfig();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-
-            if (enabled) {
-                applyFullbright(client);
-            }
-
             while (TOGGLE_KEY.consumeClick()) {
                 toggle(client);
             }
         });
     }
 
+    public static boolean isEnabled() {
+        return enabled;
+    }
+
     private static void toggle(Minecraft client) {
-        var gamma = client.options.gamma();
+        enabled = !enabled;
+        saveConfig();
 
-        if (!enabled) {
-            previousGamma = gamma.get();
-            setGamma(gamma, FULLBRIGHT_GAMMA);
-            enabled = true;
-            saveConfig();
-            client.options.save();
-
-            if (client.player != null) {
-                client.player.sendOverlayMessage(
-                        Component.literal("Fullbright: ON"));
-            }
-
-        } else {
-            setGamma(gamma, previousGamma);
-            enabled = false;
-            saveConfig();
-            client.options.save();
-
-            if (client.player != null) {
-                client.player.sendOverlayMessage(
-                        Component.literal("Fullbright: OFF"));
-            }
+        if (client.player != null) {
+            client.player.sendOverlayMessage(
+                    Component.literal("Fullbright: " + (enabled ? "ON" : "OFF")));
         }
-    }
-
-    private static void applyFullbright(Minecraft client) {
-        setGamma(client.options.gamma(), FULLBRIGHT_GAMMA);
-    }
-
-    private static void setGamma(
-            net.minecraft.client.OptionInstance<Double> gamma,
-            double value) {
-        ((OptionInstanceAccessor<Double>) (Object) gamma)
-                .fullbright$setValue(value);
     }
 
     private static void loadConfig() {
@@ -104,46 +75,28 @@ public class FullbrightClient implements ClientModInitializer {
         Properties properties = new Properties();
 
         try (InputStream input = Files.newInputStream(CONFIG_FILE)) {
-
             properties.load(input);
-
             enabled = Boolean.parseBoolean(
-                    properties.getProperty("enabled", "false"));
-
-            previousGamma = Double.parseDouble(
-                    properties.getProperty("previousGamma", "1.0"));
-
-        } catch (IOException | NumberFormatException e) {
-
+                    properties.getProperty(CONFIG_ENABLED, "false"));
+        } catch (IOException | RuntimeException e) {
             System.err.println(
                     "[" + MOD_ID + "] Failed to load config: "
                             + e.getMessage());
 
             enabled = false;
-            previousGamma = 1.0;
         }
     }
 
     private static void saveConfig() {
         Properties properties = new Properties();
-
-        properties.setProperty(
-                "enabled",
-                Boolean.toString(enabled));
-
-        properties.setProperty(
-                "previousGamma",
-                Double.toString(previousGamma));
+        properties.setProperty(CONFIG_ENABLED, Boolean.toString(enabled));
 
         try {
             Files.createDirectories(CONFIG_FILE.getParent());
 
             try (OutputStream output = Files.newOutputStream(CONFIG_FILE)) {
-                properties.store(
-                        output,
-                        "Fullbright configuration");
+                properties.store(output, "Fullbright configuration");
             }
-
         } catch (IOException e) {
             System.err.println(
                     "[" + MOD_ID + "] Failed to save config: "
