@@ -9,7 +9,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -32,8 +31,8 @@ public class FullbrightClient implements ClientModInitializer {
     private static final KeyMapping TOGGLE_KEY = KeyMappingHelper.registerKeyMapping(
             new KeyMapping(
                     "key.fullbright.toggle",
-                    InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_B,
+                    InputConstants.Type.KEYBOARD,
+                    InputConstants.KEY_B,
                     CATEGORY));
 
     private static final Path CONFIG_FILE = FabricLoader.getInstance()
